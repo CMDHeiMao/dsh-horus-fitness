@@ -20,7 +20,7 @@
    - **发布到 npm（市场优先使用）**：`package.json` 的 `"private"` 已设为 `false`，直接
      `npm login`、`npm publish` 即可（包名 `dsh-horus-fitness`）；
    - **GitHub Release**：在 Releases 新建一个 Release，把打包产物
-     `dsh-horus-fitness-1.2.0.tgz` 作为附件上传。
+     `dsh-horus-fitness-1.3.0.tgz` 作为附件上传。
 
 ## 二、向 awesome-dsh-plugin 提交条目（必做）
 
@@ -35,8 +35,8 @@ url: https://github.com/CMDHeiMao/dsh-horus-fitness
 name: CMDHeiMao/dsh-horus-fitness
 category: usage
 description:
-   en: 'A golden Eye of Horus widget for DeepSeek Harness with body metrics (BMI, body fat, exercise-bracketed daily intake, a daily calorie range and history) plus a recipe book with automatic energy in kJ and kcal.'
-   zh: '一款 DeepSeek Harness 金色荷鲁斯之眼挂件，提供身体测量（BMI、体脂率、按运动时长分档的每日摄入、每日热量范围与历史记录）与同时显示 kJ/kcal 的菜谱本。'
+   en: 'A golden Eye of Horus widget for DeepSeek Harness with body metrics (BMI, body fat, exercise-bracketed daily intake, a daily calorie range and history), a recipe book with automatic energy in kJ and kcal, and a local notebook for dated plans with individual CNY expenses.'
+   zh: '一款 DeepSeek Harness 金色荷鲁斯之眼挂件，提供身体测量（BMI、体脂率、按运动时长分档的每日摄入、每日热量范围与历史记录）、同时显示 kJ/kcal 的菜谱本，以及记录日期范围与单独人民币花销的记事簿。'
 ```
 
    `category` 常用取值：`ui` / `usage` / `theme` / `fun` / `tools` / `session` / `workflow` 等。
@@ -52,7 +52,7 @@ description:
 
 ## 四、边界说明
 
-- 已完成的：更名、功能实现、更新日志、本地打包 `dsh-horus-fitness-1.2.0.tgz`、
+- 已完成的：更名、功能实现、更新日志、本地打包 `dsh-horus-fitness-1.3.0.tgz`、
   npm/GitHub 仓库元数据（用户名 `CMDHeiMao`）以及可提交的目录 YAML 文件。
 - 需要你本人操作的：GitHub 账号（建仓、fork、提 PR），可选 npm 账号（发布包）。
   这些涉及你的账号与凭据，我无法（也不应）代为执行。

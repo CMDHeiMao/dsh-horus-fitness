@@ -57,6 +57,24 @@ window.__ModuleLoader__.load({
         emptyRecipes: '还没有菜谱，点“添加菜谱”开始记录。',
         noIngredients: '还没有配料，点“增加配料”加入。',
         ingredientCount: '{count} 项配料',
+        notesName: '记事簿',
+        notesDesc: '事项 · 日期范围 · 单独花销',
+        addNote: '新建事项',
+        noteTitle: '事项名称',
+        noteTitlePlaceholder: '例如：缴房租、旅行预算',
+        noteStart: '开始日期',
+        noteEnd: '结束日期',
+        noteAmount: '单独花销（人民币）',
+        yuan: '元',
+        noteSave: '保存事项',
+        notesEmpty: '还没有事项，点“新建事项”开始记录。',
+        noteCount: '{count} 条事项',
+        noteTotal: '合计花销',
+        noteDaysCount: '{count} 天',
+        noteRangeHint: '日期范围包含起止两天；每笔花销只属于当前事项。',
+        noteErrorTitle: '请填写事项名称。',
+        noteErrorDate: '请选择有效的开始与结束日期，结束日期不能早于开始日期。',
+        noteErrorAmount: '请输入有效的人民币花销（非负数，最多两位小数）。',
       },
       en: {
         actionOpen: 'Seek Horus\' gaze',
@@ -108,6 +126,24 @@ window.__ModuleLoader__.load({
         emptyRecipes: 'No recipes yet. Tap "Add recipe" to begin.',
         noIngredients: 'No ingredients yet. Tap "Add ingredient" to add.',
         ingredientCount: '{count} ingredients',
+        notesName: 'Notebook',
+        notesDesc: 'Plans · date range · individual expense',
+        addNote: 'New item',
+        noteTitle: 'Item name',
+        noteTitlePlaceholder: 'e.g. Rent, travel budget',
+        noteStart: 'Start date',
+        noteEnd: 'End date',
+        noteAmount: 'Expense (CNY)',
+        yuan: 'CNY',
+        noteSave: 'Save item',
+        notesEmpty: 'No items yet. Tap "New item" to start.',
+        noteCount: '{count} items',
+        noteTotal: 'Total expense',
+        noteDaysCount: '{count} days',
+        noteRangeHint: 'The date range includes both start and end dates; each expense belongs only to its own item.',
+        noteErrorTitle: 'Enter an item name.',
+        noteErrorDate: 'Choose valid start and end dates; the end date cannot be earlier than the start date.',
+        noteErrorAmount: 'Enter a valid CNY amount (non-negative, at most two decimal places).',
       },
     }
 
@@ -871,6 +907,78 @@ window.__ModuleLoader__.load({
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
+.dce-note-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  padding: 0 2px;
+  color: var(--dce-muted);
+  font-size: 12px;
+}
+.dce-note-total {
+  color: var(--dce-gold-soft);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.dce-note-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 300px;
+  padding: 4px;
+  box-sizing: border-box;
+  overflow-y: auto;
+}
+.dce-note-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.dce-note-card {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 10px;
+  border: 1px solid var(--dce-border-soft);
+  border-left: 2px solid var(--dce-gold);
+  border-radius: 8px;
+  background: linear-gradient(180deg, #164461 0%, #103652 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 2px 5px rgba(0, 0, 0, 0.16);
+}
+.dce-note-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--dce-cream);
+  font-size: 13px;
+  font-weight: 600;
+}
+.dce-note-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 7px;
+  margin-top: 4px;
+  color: var(--dce-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+.dce-note-dates { font-variant-numeric: tabular-nums; }
+.dce-note-days { color: var(--dce-gold-soft); opacity: 0.85; }
+.dce-note-amount {
+  margin-left: auto;
+  color: var(--dce-gold-soft);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.dce-note-hint {
+  margin: 0;
+  padding: 0 2px;
+  color: var(--dce-muted);
+  font-size: 11px;
+  line-height: 1.55;
+}
 .dce-history-title {
   font-size: 12px;
   font-weight: 600;
@@ -1103,6 +1211,65 @@ window.__ModuleLoader__.load({
 
     function persistRecipes(recipes) {
       try { window.localStorage.setItem(RECIPE_KEY, JSON.stringify(recipes)) } catch {}
+    }
+
+    const NOTES_KEY = 'dsh-horus-fitness:notes:v1'
+
+    function todayISO() {
+      const now = new Date()
+      const pad = (value) => String(value).padStart(2, '0')
+      return now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate())
+    }
+
+    function isValidISODate(value) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(String(value))) return false
+      const parsed = new Date(value + 'T00:00:00Z')
+      return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value
+    }
+
+    function noteDays(startDate, endDate) {
+      return Math.round((Date.parse(endDate + 'T00:00:00Z') - Date.parse(startDate + 'T00:00:00Z')) / 86400000) + 1
+    }
+
+    function parseCNYToCents(input) {
+      const raw = String(input == null ? '' : input).trim()
+      if (!/^(?:\d+|\d*\.\d{1,2})$/.test(raw)) return null
+      const parts = raw.split('.')
+      const whole = Number.parseInt(parts[0] || '0', 10)
+      const fraction = (parts[1] || '').padEnd(2, '0')
+      const cents = whole * 100 + Number.parseInt(fraction || '0', 10)
+      if (!Number.isSafeInteger(cents) || cents < 0 || cents > 99999999999) return null
+      return cents
+    }
+
+    function formatCNY(cents) {
+      const safe = Number.isFinite(cents) ? Math.max(0, Math.round(cents)) : 0
+      const yuan = String(Math.floor(safe / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, ',')
+      return '¥' + yuan + '.' + String(safe % 100).padStart(2, '0')
+    }
+
+    function loadNotes() {
+      try {
+        const raw = window.localStorage.getItem(NOTES_KEY)
+        if (!raw) return []
+        const data = JSON.parse(raw)
+        if (!Array.isArray(data)) return []
+        return data.filter(item => item && typeof item === 'object').map(item => ({
+          id: typeof item.id === 'string' ? item.id : uid(),
+          title: typeof item.title === 'string' ? item.title : '',
+          startDate: typeof item.startDate === 'string' ? item.startDate : '',
+          endDate: typeof item.endDate === 'string' ? item.endDate : '',
+          expenseCents: Number.isInteger(item.expenseCents) ? item.expenseCents : -1,
+        })).filter(note => note.title.trim() && isValidISODate(note.startDate)
+          && isValidISODate(note.endDate) && note.endDate >= note.startDate
+          && Number.isInteger(note.expenseCents) && note.expenseCents >= 0)
+      } catch {
+        return []
+      }
+    }
+
+    function persistNotes(notes) {
+      try { window.localStorage.setItem(NOTES_KEY, JSON.stringify(notes)) } catch {}
     }
 
     const HISTORY_KEY = 'dsh-horus-fitness:history:v1'
@@ -1850,6 +2017,127 @@ window.__ModuleLoader__.load({
       )
     }
 
+    function DateField({ label, value, onChange }) {
+      return h('label', { className: 'dce-field' },
+        h('span', { className: 'dce-field-label' }, label),
+        h('input', {
+          type: 'date',
+          className: 'dce-input',
+          value,
+          onChange: event => onChange(event.target.value),
+        }),
+      )
+    }
+
+    function NoteRow({ note, t, onDelete }) {
+      return h('div', { className: 'dce-note-row' },
+        h('div', { className: 'dce-note-card' },
+          h('div', { className: 'dce-note-title' }, note.title),
+          h('div', { className: 'dce-note-meta' },
+            h('span', { className: 'dce-note-dates' }, note.startDate + ' → ' + note.endDate),
+            h('span', { className: 'dce-note-days' }, t('noteDaysCount', { count: noteDays(note.startDate, note.endDate) })),
+            h('span', { className: 'dce-note-amount' }, formatCNY(note.expenseCents)),
+          ),
+        ),
+        h('button', {
+          type: 'button',
+          className: 'dce-recipe-delete',
+          'aria-label': t('delete'),
+          title: t('delete'),
+          onClick: onDelete,
+        }, h(XIcon)),
+      )
+    }
+
+    function NotesScreen({ t, notes, onBack, onAdd, onDelete }) {
+      const totalCents = notes.reduce((sum, note) => sum + note.expenseCents, 0)
+      return h('div', { className: 'dce-panel' },
+        h(PanelHeader, { title: t('notesName'), onBack, t }),
+        h('button', { type: 'button', className: 'dce-compute', onClick: onAdd },
+          h(PlusIcon), h('span', null, t('addNote')),
+        ),
+        notes.length === 0
+          ? h('div', { className: 'dce-empty' }, t('notesEmpty'))
+          : h(React.Fragment, null,
+              h('div', { className: 'dce-note-summary' },
+                h('span', null, t('noteCount', { count: notes.length })),
+                h('span', { className: 'dce-note-total' }, t('noteTotal') + ' ' + formatCNY(totalCents)),
+              ),
+              h('div', { className: 'dce-note-list' },
+                notes.map(note => h(NoteRow, {
+                  key: note.id,
+                  note,
+                  t,
+                  onDelete: () => onDelete(note.id),
+                })),
+              ),
+            ),
+      )
+    }
+
+    function NoteEditor({ t, onBack, onSave }) {
+      const today = todayISO()
+      const [title, setTitle] = useState('')
+      const [startDate, setStartDate] = useState(today)
+      const [endDate, setEndDate] = useState(today)
+      const [amount, setAmount] = useState('')
+      const [error, setError] = useState('')
+
+      const save = () => {
+        const trimmed = title.trim()
+        const expenseCents = parseCNYToCents(amount)
+        if (!trimmed) {
+          setError(t('noteErrorTitle'))
+          return
+        }
+        if (!isValidISODate(startDate) || !isValidISODate(endDate) || endDate < startDate) {
+          setError(t('noteErrorDate'))
+          return
+        }
+        if (expenseCents === null) {
+          setError(t('noteErrorAmount'))
+          return
+        }
+        onSave({
+          id: uid(),
+          title: trimmed,
+          startDate,
+          endDate,
+          expenseCents,
+        })
+      }
+
+      return h('div', { className: 'dce-panel' },
+        h(PanelHeader, { title: t('addNote'), onBack, t }),
+        h('label', { className: 'dce-field' },
+          h('span', { className: 'dce-field-label' }, t('noteTitle')),
+          h('input', {
+            type: 'text',
+            className: 'dce-input',
+            value: title,
+            placeholder: t('noteTitlePlaceholder'),
+            onChange: event => setTitle(event.target.value),
+          }),
+        ),
+        h('div', { className: 'dce-row' },
+          h(DateField, { label: t('noteStart'), value: startDate, onChange: setStartDate }),
+          h(DateField, { label: t('noteEnd'), value: endDate, onChange: setEndDate }),
+        ),
+        h(NumberField, {
+          label: t('noteAmount'),
+          unit: t('yuan'),
+          value: amount,
+          onChange: setAmount,
+          placeholder: '0.00',
+          min: '0',
+          step: '0.01',
+        }),
+        h('div', { className: 'dce-note-hint' }, t('noteRangeHint')),
+        error ? h('div', { className: 'dce-error' }, error) : null,
+        h('button', { type: 'button', className: 'dce-compute', onClick: save }, t('noteSave')),
+      )
+    }
+
     function MenuPanel({ t, onSelect }) {
       return h('div', { className: 'dce-panel' },
         h('div', { className: 'dce-panel-title' }, t('menuTitle')),
@@ -1860,6 +2148,10 @@ window.__ModuleLoader__.load({
         h('button', { type: 'button', className: 'dce-menu-item', onClick: () => onSelect('recipes') },
           h('span', { className: 'dce-menu-item-name' }, t('fn3Name')),
           h('span', { className: 'dce-menu-item-desc' }, t('fn3Desc')),
+        ),
+        h('button', { type: 'button', className: 'dce-menu-item', onClick: () => onSelect('notes') },
+          h('span', { className: 'dce-menu-item-name' }, t('notesName')),
+          h('span', { className: 'dce-menu-item-desc' }, t('notesDesc')),
         ),
       )
     }
@@ -2008,6 +2300,7 @@ window.__ModuleLoader__.load({
       const [screen, setScreen] = useState('menu')
       const [selectedId, setSelectedId] = useState(null)
       const [recipes, setRecipes] = useState(loadRecipes)
+      const [notes, setNotes] = useState(loadNotes)
 
       const addRecipe = () => {
         const id = uid()
@@ -2030,6 +2323,19 @@ window.__ModuleLoader__.load({
         setRecipes(next)
         persistRecipes(next)
         setScreen('recipes')
+      }
+
+      const saveNote = (note) => {
+        const next = [note, ...notes]
+        setNotes(next)
+        persistNotes(next)
+        setScreen('notes')
+      }
+
+      const deleteNote = (id) => {
+        const next = notes.filter(note => note.id !== id)
+        setNotes(next)
+        persistNotes(next)
       }
 
       if (screen === 'body') return h(BodyPanel, { t, onBack: () => setScreen('menu') })
@@ -2061,6 +2367,22 @@ window.__ModuleLoader__.load({
           recipe,
           onBack: () => setScreen('recipes'),
           onSave: saveRecipe,
+        })
+      }
+      if (screen === 'notes') {
+        return h(NotesScreen, {
+          t,
+          notes,
+          onBack: () => setScreen('menu'),
+          onAdd: () => setScreen('note-new'),
+          onDelete: deleteNote,
+        })
+      }
+      if (screen === 'note-new') {
+        return h(NoteEditor, {
+          t,
+          onBack: () => setScreen('notes'),
+          onSave: saveNote,
         })
       }
       return h(MenuPanel, { t, onSelect: setScreen })

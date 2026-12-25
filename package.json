@@ -1,8 +1,8 @@
 {
   "name": "dsh-horus-fitness",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "private": false,
-  "description": "Windows desktop DSH plugin: a gilded Eye of Horus with body metrics (BMI, body fat, exercise-bracketed macros, daily calorie range and history) plus a persistent recipe book with automatic energy (kJ and kcal) calculation and an expanded 426-food database.",
+  "description": "Windows desktop DSH plugin: a gilded Eye of Horus with body metrics (BMI, body fat, exercise-bracketed macros, daily calorie range and history), a persistent recipe book with automatic kJ/kcal and an expanded 426-food database, plus a local notebook for dated plans and individual CNY expenses.",
   "keywords": [
     "deepseek",
     "deepseek-harness",
