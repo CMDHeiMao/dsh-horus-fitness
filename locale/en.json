@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Eye of Horus toggle",
+    "description": "Windows Desktop only. A clickable golden Eye of Horus in the title bar. It starts closed; clicking opens a lapis-and-gold task box. Body metrics takes height, weight, sex, age and weekly exercise hours to show BMI, estimated body fat (Deurenberg) and exercise-bracketed daily protein/carbs/fat in one result, and keeps a saved history; My recipes records, edits and saves recipes (ingredient names and gram weights) and auto-computes each recipe's total energy (KJ) using a built-in food table. Data is stored in local browser storage and survives an app restart. Reloading resets the eye to closed.",
+    "detail": "docs/DETAIL.md"
+  }
+}

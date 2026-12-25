@@ -1,0 +1,59 @@
+{
+  "name": "dsh-horus-fitness",
+  "version": "1.0.0",
+  "private": false,
+  "description": "Windows desktop DSH plugin: a gilded Eye of Horus with body metrics (BMI, body fat, exercise-bracketed macros and history) plus a persistent recipe book with automatic energy (KJ) calculation.",
+  "keywords": [
+    "deepseek",
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "horus",
+    "fitness",
+    "recipe",
+    "health"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/CMDHeiMao/dsh-horus-fitness.git"
+  },
+  "homepage": "https://github.com/CMDHeiMao/dsh-horus-fitness#readme",
+  "bugs": {
+    "url": "https://github.com/CMDHeiMao/dsh-horus-fitness/issues"
+  },
+  "author": "CMDHeiMao",
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "README.md",
+    "CHANGELOG.txt",
+    "LICENSE"
+  ],
+  "engines": {
+    "dsh": "^0.3.0-rc.4"
+  },
+  "license": "MIT",
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-layout"
+      ]
+    }
+  }
+}
