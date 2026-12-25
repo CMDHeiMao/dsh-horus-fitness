@@ -34,6 +34,11 @@ window.__ModuleLoader__.load({
         bodyFat: '体脂率',
         invalid: '请输入有效的身高、体重、年龄与运动时长（0~10 小时）。',
         daily: '减脂日 · 每日建议',
+        energyTitle: '每日应摄入热量范围',
+        energySub: '维持当前体重 · 日常活动',
+        energyNote: 'Mifflin–St Jeor 基础代谢 × 日常活动系数 1.20–1.35；不依赖运动时长，不含专项运动。',
+        energyAdult: '每日热量范围仅按成年人（18 岁及以上）公式估算。',
+        energyRangeShort: '每日热量',
         history: '历史记录',
         historyEmpty: '暂无查询记录。',
         credit: '计算公式来自谭师，感谢谭师讲解',
@@ -80,6 +85,11 @@ window.__ModuleLoader__.load({
         bodyFat: 'Body fat',
         invalid: 'Enter a valid height, weight, age and weekly exercise (0-10).',
         daily: 'Fat-loss day · daily target',
+        energyTitle: 'Daily calorie range',
+        energySub: 'Maintain current weight · everyday activity',
+        energyNote: 'Mifflin–St Jeor BMR × everyday activity factor 1.20–1.35; does not use exercise duration or include dedicated exercise.',
+        energyAdult: 'The daily calorie range is estimated for adults (18+) only.',
+        energyRangeShort: 'Daily calories',
         history: 'History',
         historyEmpty: 'No history yet.',
         credit: 'Formulas by Tan Shi — thank you for the explanations.',
@@ -578,6 +588,97 @@ window.__ModuleLoader__.load({
   color: var(--dce-muted);
   font-size: 12px;
 }
+.dce-energy {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 11px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--dce-gold) 72%, var(--dce-border));
+  border-radius: 10px;
+  background:
+    radial-gradient(circle at 95% 0%, color-mix(in srgb, var(--dce-gold) 18%, transparent), transparent 48%),
+    linear-gradient(155deg, #1b4a5e 0%, #12384f 58%, #0e2e46 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+.dce-energy::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 11px;
+  bottom: 11px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: linear-gradient(180deg, var(--dce-gold-soft), var(--dce-gold-deep));
+  box-shadow: 0 0 9px color-mix(in srgb, var(--dce-gold) 40%, transparent);
+}
+.dce-energy-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 8px;
+  padding-left: 3px;
+}
+.dce-energy-title {
+  color: var(--dce-gold-soft);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.dce-energy-sub {
+  color: var(--dce-muted);
+  font-size: 10px;
+}
+.dce-energy-values {
+  display: grid;
+  grid-template-columns: 1.12fr 1fr;
+  align-items: stretch;
+  gap: 6px;
+}
+.dce-energy-main,
+.dce-energy-alt {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  padding: 6px 7px;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+.dce-energy-main {
+  border: 1px solid color-mix(in srgb, var(--dce-gold) 50%, transparent);
+  background: rgba(7, 30, 48, 0.52);
+  color: var(--dce-gold-soft);
+}
+.dce-energy-alt {
+  border: 1px solid rgba(116, 221, 210, 0.28);
+  background: rgba(7, 30, 48, 0.34);
+  color: #a3f2e9;
+}
+.dce-energy-main b,
+.dce-energy-alt b {
+  font-variant-numeric: tabular-nums;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: 0.01em;
+}
+.dce-energy-main span,
+.dce-energy-alt span {
+  font-size: 10px;
+  opacity: 0.86;
+}
+.dce-energy-note {
+  padding-left: 3px;
+  color: var(--dce-muted);
+  font-size: 10px;
+  line-height: 1.55;
+}
+.dce-energy-adult-only {
+  background: linear-gradient(160deg, #12374f 0%, #0d2b43 100%);
+}
 .dce-secondary {
   display: inline-flex;
   align-items: center;
@@ -763,6 +864,11 @@ window.__ModuleLoader__.load({
 .dce-recipe-kj {
   font-size: 12px;
   color: var(--dce-gold);
+  font-variant-numeric: tabular-nums;
+}
+.dce-recipe-kcal {
+  color: var(--dce-muted);
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
 .dce-history-title {
@@ -1004,6 +1110,9 @@ window.__ModuleLoader__.load({
 
     // Values are per 100 g edible portion. Primary source: USDA FoodData Central SR Legacy (2018-04);
     // Chinese tofu entries and mantou are from the China Food Composition Tables (6th ed.).
+    // Energy is kJ per 100 g edible portion. Rows with `kj` use the published
+    // China CDC NLC energy value directly; older rows fall back to kcal × 4.184.
+    // `ref` records the source row for auditing the v1.2.0 additions.
     // Energy in kJ is calculated from kcal with the factor 4.184.
     // Values are per 100 g edible portion. Primary source: USDA FoodData Central SR Legacy (2018-04);
     // Chinese tofu entries and mantou are from the China Food Composition Tables (6th ed.).
@@ -1226,7 +1335,242 @@ window.__ModuleLoader__.load({
       { keys: ['椰蓉', '椰丝', 'desiccated coconut'], kcal: 660 },
       { keys: ['花生', '花生米', 'peanut', 'peanuts'], kcal: 567 },
       { keys: ['盐', '食盐', 'salt'], kcal: 0 },
-      { keys: ['酱油', '生抽', '老抽', 'soy sauce'], kcal: 53 },
+      { keys: ['酱油', 'soy sauce'], kj: 269, kcal: 64, ref: 'NLC-1518' },
+      // ── 调味品 · v1.2.0 扩容（国家卫健委营养所食物成分数据）
+      { keys: ["醋", "醋（均值）", "米醋"], kj: 130, kcal: 31, ref: "NLC-1520" },
+      { keys: ["白醋"], kj: 24, kcal: 6, ref: "NLC-1521" },
+      { keys: ["陈醋", "老陈醋"], kj: 482, kcal: 115, ref: "NLC-1522" },
+      { keys: ["生抽", "light soy sauce"], kj: 85, kcal: 20, ref: "NLC-1611" },
+      { keys: ["老抽", "dark soy sauce"], kj: 550, kcal: 131, ref: "NLC-1581" },
+      { keys: ["黄豆酱油"], kj: 165, kcal: 39, ref: "NLC-1519" },
+      { keys: ["豆瓣酱"], kj: 760, kcal: 182, ref: "NLC-1523" },
+      { keys: ["花生酱", "peanut butter"], kj: 2481, kcal: 593, ref: "NLC-1524" },
+      { keys: ["黄酱", "大酱"], kj: 582, kcal: 139, ref: "NLC-1525" },
+      { keys: ["辣椒酱", "辣椒糊"], kj: 148, kcal: 35, ref: "NLC-1526" },
+      { keys: ["甜面酱"], kj: 588, kcal: 141, ref: "NLC-1527" },
+      { keys: ["芝麻酱", "tahini"], kj: 2609, kcal: 624, ref: "NLC-1528" },
+      { keys: ["郫县辣酱", "郫县豆瓣酱", "郫县豆瓣"], kj: 447, kcal: 107, ref: "NLC-1529" },
+      { keys: ["豆豉", "五香豆豉"], kj: 1143, kcal: 273, ref: "NLC-1572" },
+      { keys: ["料酒", "cooking wine"], kj: 5, kcal: 1, ref: "NLC-1570" },
+      { keys: ["黄酒"], kj: 173, kcal: 41, ref: "NLC-1421" },
+      { keys: ["白腐乳", "白方"], kj: 562, kcal: 134, ref: "NLC-1545" },
+      { keys: ["红腐乳", "红方", "腐乳", "酱豆腐"], kj: 638, kcal: 152, ref: "NLC-1547" },
+      { keys: ["味精", "MSG"], kj: 1140, kcal: 272, ref: "NLC-1566" },
+      { keys: ["鸡精"], kj: 832, kcal: 199, ref: "NLC-1567" },
+      { keys: ["番茄酱", "ketchup"], kj: 359, kcal: 86, ref: "NLC-1539" },
+      { keys: ["榨菜"], kj: 140, kcal: 33, ref: "NLC-1551" },
+      { keys: ["萝卜干"], kj: 281, kcal: 67, ref: "NLC-1550" },
+      { keys: ["剁辣椒", "剁椒"], kj: 173, kcal: 41, ref: "NLC-1554" },
+      { keys: ["酸菜", "酸白菜"], kj: 62, kcal: 15, ref: "NLC-451" },
+      { keys: ["胡椒粉"], kj: 1531, kcal: 366, ref: "NLC-1563" },
+      { keys: ["花椒"], kj: 1315, kcal: 314, ref: "NLC-1583" },
+      { keys: ["五香粉"], kj: 1511, kcal: 361, ref: "NLC-1564" },
+      { keys: ["咖喱粉"], kj: 1416, kcal: 338, ref: "NLC-1580" },
+      { keys: ["冰糖"], kj: 1688, kcal: 403, ref: "NLC-1450" },
+      // ── 谷物 · v1.2.0 扩容（国家卫健委营养所食物成分数据）
+      { keys: ["小米"], kj: 1530, kcal: 366, ref: "NLC-301" },
+      { keys: ["小米面"], kj: 1515, kcal: 362, ref: "NLC-302" },
+      { keys: ["小米粥"], kj: 193, kcal: 46, ref: "NLC-303" },
+      { keys: ["黄米"], kj: 1488, kcal: 356, ref: "NLC-305" },
+      { keys: ["高粱米", "高粱"], kj: 1523, kcal: 364, ref: "NLC-306" },
+      { keys: ["荞麦"], kj: 1426, kcal: 341, ref: "NLC-309" },
+      { keys: ["苦荞麦粉"], kj: 1335, kcal: 319, ref: "NLC-308" },
+      { keys: ["大麦"], kj: 1382, kcal: 330, ref: "NLC-299" },
+      { keys: ["青稞"], kj: 1452, kcal: 347, ref: "NLC-300" },
+      { keys: ["薏米", "薏仁米", "薏仁", "苡米"], kj: 1530, kcal: 366, ref: "NLC-311" },
+      { keys: ["玉米面", "棒子面"], kj: 1488, kcal: 356, ref: "NLC-296" },
+      { keys: ["玉米糁", "玉米碴"], kj: 1498, kcal: 358, ref: "NLC-297" },
+      // ── 豆类 · v1.2.0 扩容（国家卫健委营养所食物成分数据）
+      { keys: ["赤小豆", "红小豆", "红豆"], kj: 1374, kcal: 328, ref: "NLC-351" },
+      { keys: ["红豆沙"], kj: 1035, kcal: 247, ref: "NLC-354" },
+      { keys: ["红豆馅"], kj: 1108, kcal: 265, ref: "NLC-355" },
+      { keys: ["绿豆"], kj: 1393, kcal: 333, ref: "NLC-350" },
+      { keys: ["黑豆", "黑大豆"], kj: 1680, kcal: 402, ref: "NLC-327" },
+      { keys: ["黄豆", "大豆"], kj: 1629, kcal: 389, ref: "NLC-326" },
+      { keys: ["白芸豆"], kj: 1334, kcal: 319, ref: "NLC-358" },
+      { keys: ["红芸豆"], kj: 1400, kcal: 335, ref: "NLC-359" },
+      { keys: ["鹰嘴豆"], kj: 1431, kcal: 342, ref: "NLC-369" },
+      { keys: ["豌豆（干）", "干豌豆"], kj: 1411, kcal: 337, ref: "NLC-368" },
+      // ── 蔬菜 · v1.2.0 扩容（国家卫健委营养所食物成分数据）
+      { keys: ["豌豆苗", "豆苗"], kj: 159, kcal: 38, ref: "NLC-401" },
+      // ── 主食 · v1.2.0 扩容（国家卫健委营养所食物成分数据）
+      { keys: ["粉丝"], kj: 1434, kcal: 343, ref: "NLC-324" },
+      { keys: ["粉条"], kj: 1438, kcal: 344, ref: "NLC-325" },
+      { keys: ["凉粉"], kj: 160, kcal: 38, ref: "NLC-1206" },
+      { keys: ["藕粉"], kj: 1584, kcal: 379, ref: "NLC-322" },
+      { keys: ["年糕"], kj: 661, kcal: 158, ref: "NLC-1211" },
+      { keys: ["汤圆", "黑芝麻汤圆"], kj: 1319, kcal: 315, ref: "NLC-1220" },
+      { keys: ["花卷"], kj: 908, kcal: 217, ref: "NLC-269" },
+      { keys: ["烙饼"], kj: 1095, kcal: 262, ref: "NLC-271" },
+      { keys: ["油条"], kj: 1627, kcal: 389, ref: "NLC-277" },
+      { keys: ["烧饼"], kj: 1261, kcal: 301, ref: "NLC-275" },
+      { keys: ["干面条", "面条（干）", "面条（干切面）"], kj: 1510, kcal: 361, ref: "NLC-267" },
+      { keys: ["挂面"], kj: 1476, kcal: 353, ref: "NLC-261" },
+      { keys: ["方便面"], kj: 1983, kcal: 474, ref: "NLC-1291" },
+      // ── 豆制品 · v1.2.0 扩容（国家卫健委营养所食物成分数据）
+      { keys: ["豆浆粉"], kj: 1798, kcal: 430, ref: "NLC-331" },
+      { keys: ["豆浆"], kj: 65, kcal: 16, ref: "NLC-338" },
+      { keys: ["豆腐脑", "豆花"], kj: 62, kcal: 15, ref: "NLC-337" },
+      { keys: ["豆腐干", "豆干", "香干"], kj: 597, kcal: 143, ref: "NLC-346" },
+      { keys: ["豆腐皮", "千张", "百叶"], kj: 1720, kcal: 411, ref: "NLC-342" },
+      { keys: ["豆腐丝"], kj: 850, kcal: 203, ref: "NLC-341" },
+      { keys: ["腐竹"], kj: 1931, kcal: 462, ref: "NLC-344" },
+      { keys: ["油豆腐", "豆泡"], kj: 1018, kcal: 243, ref: "NLC-343" },
+      { keys: ["素鸡"], kj: 806, kcal: 193, ref: "NLC-347" },
+      { keys: ["水面筋", "面筋"], kj: 604, kcal: 144, ref: "NLC-278" },
+      { keys: ["油面筋"], kj: 2061, kcal: 493, ref: "NLC-279" },
+      { keys: ["烤麸"], kj: 514, kcal: 123, ref: "NLC-349" },
+      // ── 蔬菜 · v1.2.0 扩容（国家卫健委营养所食物成分数据）
+      { keys: ["小白菜", "青菜"], kj: 73, kcal: 17, ref: "NLC-452" },
+      { keys: ["菜心", "菜薹", "白菜薹"], kj: 119, kcal: 28, ref: "NLC-453" },
+      { keys: ["芥蓝"], kj: 92, kcal: 22, ref: "NLC-468" },
+      { keys: ["空心菜", "蕹菜", "藤藤菜"], kj: 97, kcal: 23, ref: "NLC-493" },
+      { keys: ["油麦菜"], kj: 69, kcal: 16, ref: "NLC-482" },
+      { keys: ["茼蒿", "蓬蒿菜"], kj: 99, kcal: 24, ref: "NLC-488" },
+      { keys: ["韭菜"], kj: 121, kcal: 29, ref: "NLC-445" },
+      { keys: ["蒜苗"], kj: 170, kcal: 41, ref: "NLC-439" },
+      { keys: ["青蒜"], kj: 142, kcal: 34, ref: "NLC-437" },
+      { keys: ["蒜苔", "蒜薹"], kj: 277, kcal: 66, ref: "NLC-440" },
+      { keys: ["香菜", "芫荽"], kj: 140, kcal: 33, ref: "NLC-485" },
+      { keys: ["茴香", "茴香苗"], kj: 114, kcal: 27, ref: "NLC-489" },
+      { keys: ["苋菜"], kj: 124, kcal: 30, ref: "NLC-486" },
+      { keys: ["红苋菜", "紫苋菜"], kj: 147, kcal: 35, ref: "NLC-487" },
+      { keys: ["莴笋", "莴苣"], kj: 63, kcal: 15, ref: "NLC-491" },
+      { keys: ["莴笋叶"], kj: 83, kcal: 20, ref: "NLC-492" },
+      { keys: ["雪里红", "雪里蕻", "雪菜"], kj: 114, kcal: 27, ref: "NLC-466" },
+      { keys: ["荠菜"], kj: 129, kcal: 31, ref: "NLC-490" },
+      { keys: ["马齿苋"], kj: 118, kcal: 28, ref: "NLC-554" },
+      { keys: ["香椿", "香椿芽"], kj: 213, kcal: 51, ref: "NLC-561" },
+      { keys: ["苜蓿", "草头", "金花菜"], kj: 270, kcal: 65, ref: "NLC-564" },
+      { keys: ["丝瓜"], kj: 90, kcal: 22, ref: "NLC-429" },
+      { keys: ["瓠瓜", "葫芦", "蒲瓜"], kj: 68, kcal: 16, ref: "NLC-421" },
+      { keys: ["佛手瓜"], kj: 78, kcal: 19, ref: "NLC-420" },
+      { keys: ["荸荠", "马蹄", "地栗"], kj: 259, kcal: 62, ref: "NLC-520" },
+      { keys: ["菱角"], kj: 429, kcal: 103, ref: "NLC-515" },
+      { keys: ["冬笋"], kj: 177, kcal: 42, ref: "NLC-502" },
+      { keys: ["百合（鲜）", "鲜百合"], kj: 702, kcal: 168, ref: "NLC-506" },
+      { keys: ["黄花菜", "金针菜"], kj: 906, kcal: 217, ref: "NLC-508" },
+      { keys: ["玉米笋"], kj: 65, kcal: 16, ref: "NLC-298" },
+      { keys: ["豇豆", "长豆角", "长豇豆"], kj: 140, kcal: 33, ref: "NLC-397" },
+      { keys: ["扁豆", "月亮菜"], kj: 174, kcal: 42, ref: "NLC-385" },
+      { keys: ["刀豆"], kj: 167, kcal: 40, ref: "NLC-386" },
+      // ── 菌藻 · v1.2.0 扩容（国家卫健委营养所食物成分数据）
+      { keys: ["杏鲍菇"], kj: 148, kcal: 35, ref: "NLC-602" },
+      { keys: ["草菇"], kj: 112, kcal: 27, ref: "NLC-571" },
+      { keys: ["竹荪", "竹荪（干）", "竹笙"], kj: 1025, kcal: 245, ref: "NLC-603" },
+      { keys: ["木耳", "黑木耳", "干木耳", "木耳（干）"], kj: 1107, kcal: 265, ref: "NLC-579" },
+      { keys: ["水发木耳", "泡发木耳", "木耳（水发）"], kj: 112, kcal: 27, ref: "NLC-580" },
+      { keys: ["银耳", "白木耳", "干银耳"], kj: 1092, kcal: 261, ref: "NLC-587" },
+      { keys: ["紫菜", "紫菜（干）"], kj: 1050, kcal: 251, ref: "NLC-611" },
+      { keys: ["裙带菜", "裙带菜（干）"], kj: 828, kcal: 198, ref: "NLC-612" },
+      { keys: ["羊肚菌", "羊肚菌（干）"], kj: 1347, kcal: 322, ref: "NLC-586" },
+      { keys: ["榛蘑", "榛蘑（干）"], kj: 747, kcal: 179, ref: "NLC-589" },
+      // ── 肉类 · v1.2.0 扩容（国家卫健委营养所食物成分数据）
+      { keys: ["猪肝"], kj: 543, kcal: 130, ref: "NLC-797" },
+      { keys: ["猪肾", "猪腰", "猪腰子"], kj: 404, kcal: 97, ref: "NLC-800" },
+      { keys: ["猪肚"], kj: 459, kcal: 110, ref: "NLC-795" },
+      { keys: ["猪血"], kj: 234, kcal: 56, ref: "NLC-803" },
+      { keys: ["猪蹄"], kj: 1080, kcal: 258, ref: "NLC-793" },
+      { keys: ["猪大排", "大排"], kj: 1095, kcal: 262, ref: "NLC-791" },
+      { keys: ["猪小排", "小排", "猪排骨", "排骨"], kj: 1151, kcal: 275, ref: "NLC-794" },
+      { keys: ["猪里脊", "里脊肉", "猪里脊肉"], kj: 648, kcal: 155, ref: "NLC-784" },
+      { keys: ["猪舌", "口条"], kj: 966, kcal: 231, ref: "NLC-799" },
+      { keys: ["猪心"], kj: 497, kcal: 119, ref: "NLC-802" },
+      { keys: ["猪肺"], kj: 353, kcal: 84, ref: "NLC-796" },
+      { keys: ["猪大肠", "肥肠"], kj: 809, kcal: 193, ref: "NLC-790" },
+      { keys: ["猪小肠"], kj: 273, kcal: 65, ref: "NLC-801" },
+      { keys: ["猪肉松", "肉松"], kj: 1668, kcal: 399, ref: "NLC-811" },
+      { keys: ["叉烧", "叉烧肉"], kj: 1164, kcal: 278, ref: "NLC-804" },
+      { keys: ["培根", "腊肉（培根）"], kj: 756, kcal: 181, ref: "NLC-805" },
+      { keys: ["腊肉", "腊肉（生）"], kj: 2056, kcal: 491, ref: "NLC-806" },
+      { keys: ["香肠"], kj: 2106, kcal: 503, ref: "NLC-818" },
+      { keys: ["广式腊肠", "广东香肠"], kj: 1795, kcal: 429, ref: "NLC-814" },
+      { keys: ["腊肠"], kj: 2421, kcal: 579, ref: "NLC-816" },
+      { keys: ["火腿肠"], kj: 888, kcal: 212, ref: "NLC-815" },
+      { keys: ["火腿"], kj: 1369, kcal: 327, ref: "NLC-821" },
+      { keys: ["金华火腿"], kj: 1317, kcal: 315, ref: "NLC-822" },
+      { keys: ["午餐肉"], kj: 952, kcal: 228, ref: "NLC-807" },
+      { keys: ["咸肉"], kj: 1613, kcal: 386, ref: "NLC-808" },
+      { keys: ["牛肚"], kj: 306, kcal: 73, ref: "NLC-834" },
+      { keys: ["牛肝"], kj: 586, kcal: 140, ref: "NLC-836" },
+      { keys: ["牛舌"], kj: 815, kcal: 195, ref: "NLC-838" },
+      { keys: ["牛心"], kj: 444, kcal: 106, ref: "NLC-840" },
+      { keys: ["牛肉干"], kj: 2288, kcal: 547, ref: "NLC-842" },
+      // ── 禽肉 · v1.2.0 扩容（国家卫健委营养所食物成分数据）
+      { keys: ["鸭肉", "鸭"], kj: 996, kcal: 238, ref: "NLC-891" },
+      { keys: ["鸭胸脯肉", "鸭胸", "鸭胸肉"], kj: 379, kcal: 91, ref: "NLC-892" },
+      { keys: ["鸭翅"], kj: 613, kcal: 147, ref: "NLC-893" },
+      { keys: ["鸭掌", "鸭脚"], kj: 633, kcal: 151, ref: "NLC-894" },
+      { keys: ["鸭肠"], kj: 537, kcal: 128, ref: "NLC-895" },
+      { keys: ["鸭肝"], kj: 533, kcal: 127, ref: "NLC-896" },
+      { keys: ["鸭舌"], kj: 1018, kcal: 243, ref: "NLC-897" },
+      { keys: ["鸭心"], kj: 596, kcal: 142, ref: "NLC-898" },
+      { keys: ["鸭血"], kj: 457, kcal: 109, ref: "NLC-899" },
+      { keys: ["鸭肫", "鸭胗"], kj: 388, kcal: 93, ref: "NLC-900" },
+      { keys: ["鹅肉", "鹅"], kj: 1041, kcal: 249, ref: "NLC-904" },
+      { keys: ["鹅肝"], kj: 542, kcal: 130, ref: "NLC-905" },
+      // ── 肉类 · v1.2.0 扩容（国家卫健委营养所食物成分数据）
+      { keys: ["兔肉"], kj: 432, kcal: 103, ref: "NLC-875" },
+      { keys: ["驴肉（瘦）", "瘦驴肉"], kj: 491, kcal: 117, ref: "NLC-867" },
+      // ── 禽肉 · v1.2.0 扩容（国家卫健委营养所食物成分数据）
+      { keys: ["鸡翅"], kj: 811, kcal: 194, ref: "NLC-881" },
+      { keys: ["鸡爪", "凤爪"], kj: 1059, kcal: 253, ref: "NLC-883" },
+      { keys: ["鸡胗", "鸡肫"], kj: 498, kcal: 119, ref: "NLC-887" },
+      { keys: ["鸡肝"], kj: 507, kcal: 121, ref: "NLC-884" },
+      { keys: ["鸡心"], kj: 717, kcal: 171, ref: "NLC-885" },
+      { keys: ["火鸡胸脯肉", "火鸡胸肉"], kj: 436, kcal: 104, ref: "NLC-909" },
+      // ── 水产 · v1.2.0 扩容（国家卫健委营养所食物成分数据）
+      { keys: ["带鱼", "白带鱼"], kj: 535, kcal: 128, ref: "NLC-1030" },
+      { keys: ["大黄鱼", "黄花鱼", "黄鱼"], kj: 407, kcal: 97, ref: "NLC-1037" },
+      { keys: ["小黄鱼", "小黄花鱼"], kj: 417, kcal: 100, ref: "NLC-1038" },
+      { keys: ["草鱼", "鲩鱼"], kj: 475, kcal: 114, ref: "NLC-1003" },
+      { keys: ["鲢鱼", "白鲢"], kj: 436, kcal: 104, ref: "NLC-1020" },
+      { keys: ["鳙鱼", "胖头鱼", "花鲢"], kj: 421, kcal: 101, ref: "NLC-1025" },
+      { keys: ["鲫鱼"], kj: 455, kcal: 109, ref: "NLC-1021" },
+      { keys: ["鳜鱼", "桂鱼"], kj: 494, kcal: 118, ref: "NLC-1026" },
+      { keys: ["黄鳝", "鳝鱼"], kj: 378, kcal: 90, ref: "NLC-1008" },
+      { keys: ["鲳鱼", "平鱼", "银鲳"], kj: 585, kcal: 140, ref: "NLC-1056" },
+      { keys: ["鳗鲡", "鳗鱼", "河鳗"], kj: 755, kcal: 180, ref: "NLC-1024" },
+      { keys: ["鲅鱼", "马鲛鱼"], kj: 511, kcal: 122, ref: "NLC-1048" },
+      { keys: ["沙丁鱼"], kj: 377, kcal: 90, ref: "NLC-1043" },
+      { keys: ["罗非鱼"], kj: 416, kcal: 99, ref: "NLC-1013" },
+      { keys: ["鳊鱼", "武昌鱼", "鲂鱼"], kj: 565, kcal: 135, ref: "NLC-1023" },
+      { keys: ["黑鱼", "乌鳢", "生鱼"], kj: 359, kcal: 86, ref: "NLC-1015" },
+      { keys: ["牡蛎", "海蛎子"], kj: 307, kcal: 73, ref: "NLC-1111" },
+      { keys: ["生蚝"], kj: 241, kcal: 58, ref: "NLC-1112" },
+      { keys: ["扇贝", "鲜扇贝"], kj: 255, kcal: 61, ref: "NLC-1114" },
+      { keys: ["干贝", "扇贝（干）"], kj: 1121, kcal: 268, ref: "NLC-1115" },
+      { keys: ["蛤蜊", "花蛤"], kj: 260, kcal: 62, ref: "NLC-1120" },
+      { keys: ["蛏子"], kj: 171, kcal: 41, ref: "NLC-1108" },
+      { keys: ["海参"], kj: 330, kcal: 79, ref: "NLC-1123" },
+      { keys: ["海蜇皮", "海蜇"], kj: 139, kcal: 33, ref: "NLC-1125" },
+      { keys: ["鱿鱼"], kj: 355, kcal: 85, ref: "NLC-1129" },
+      { keys: ["鱿鱼（干）", "干鱿鱼"], kj: 1323, kcal: 316, ref: "NLC-1130" },
+      { keys: ["墨鱼", "乌贼"], kj: 349, kcal: 83, ref: "NLC-1127" },
+      { keys: ["鲍鱼", "杂色鲍"], kj: 356, kcal: 85, ref: "NLC-1106" },
+      { keys: ["河蟹", "大闸蟹"], kj: 433, kcal: 103, ref: "NLC-1103" },
+      { keys: ["海蟹"], kj: 400, kcal: 96, ref: "NLC-1102" },
+      { keys: ["蟹肉"], kj: 260, kcal: 62, ref: "NLC-1104" },
+      { keys: ["虾皮"], kj: 646, kcal: 154, ref: "NLC-1098" },
+      { keys: ["虾米", "海米"], kj: 839, kcal: 201, ref: "NLC-1100" },
+      { keys: ["鱼丸"], kj: 453, kcal: 108, ref: "NLC-1067" },
+      { keys: ["海蜇头"], kj: 314, kcal: 75, ref: "NLC-1126" },
+      // ── 水果 · v1.2.0 扩容（国家卫健委营养所食物成分数据）
+      { keys: ["火龙果", "仙蜜果"], kj: 234, kcal: 56, ref: "NLC-734" },
+      { keys: ["山楂", "红果", "山里红"], kj: 429, kcal: 103, ref: "NLC-654" },
+      { keys: ["杨梅"], kj: 126, kcal: 30, ref: "NLC-727" },
+      { keys: ["红枣", "红枣（干）", "干枣"], kj: 1170, kcal: 280, ref: "NLC-675" },
+      // ── 坚果 · v1.2.0 扩容（国家卫健委营养所食物成分数据）
+      { keys: ["板栗", "栗子", "鲜板栗"], kj: 799, kcal: 191, ref: "NLC-746" },
+      { keys: ["莲子", "莲子（干）"], kj: 1482, kcal: 354, ref: "NLC-768" },
+      { keys: ["白果", "银杏", "白果（干）"], kj: 1507, kcal: 360, ref: "NLC-740" },
+      { keys: ["松子仁"], kj: 2957, kcal: 707, ref: "NLC-751" },
+      { keys: ["西瓜子", "黑瓜子"], kj: 2414, kcal: 577, ref: "NLC-771" },
+      { keys: ["芡实", "鸡头米"], kj: 614, kcal: 147, ref: "NLC-775" },
+      // ── 调味品 · v1.2.0 扩容（国家卫健委营养所食物成分数据）
+      { keys: ["蚝油", "oyster sauce"], kj: 313, kcal: 75, ref: "NLC-label-海天上等蚝油" },
+      // ── 蔬菜 · v1.2.0 扩容（国家卫健委营养所食物成分数据）
+      { keys: ["木耳菜", "落葵"], kj: 96, kcal: 23, ref: "CFCT6-045310" },
     ]
 
     function foodKJPer100(name) {
@@ -1235,7 +1579,7 @@ window.__ModuleLoader__.load({
       if (!n) return null
       let best = null
       for (const food of FOOD_TABLE) {
-        const kj = Math.round(food.kcal * 4.184)
+        const kj = typeof food.kj === 'number' ? food.kj : Math.round(food.kcal * 4.184)
         for (const rawKey of food.keys) {
           const key = rawKey.toLowerCase()
           if (n === key) return kj
@@ -1257,6 +1601,28 @@ window.__ModuleLoader__.load({
         if (per100 !== null) total += grams * per100 / 100
       }
       return Math.round(total)
+    }
+
+    function recipeTotalKcal(recipe) {
+      return Math.round(recipeTotalKJ(recipe) / 4.184)
+    }
+
+    function dailyCalorieRange(heightCm, weightKg, ageYears, sex) {
+      if (!(heightCm > 0) || !(weightKg > 0) || !(ageYears >= 18)) return null
+      // Mifflin–St Jeor basal metabolic rate (kcal/day).
+      const bmr = 10 * weightKg + 6.25 * heightCm - 5 * ageYears + (sex === 1 ? 5 : -161)
+      if (!(bmr > 0)) return null
+      // Everyday living only: excludes dedicated exercise and does not read the
+      // weekly exercise input. Round kcal to 10 to avoid false precision.
+      const lowKcal = Math.round((bmr * 1.20) / 10) * 10
+      const highKcal = Math.round((bmr * 1.35) / 10) * 10
+      return {
+        bmrKcal: Math.round(bmr),
+        lowKcal,
+        highKcal,
+        lowKJ: Math.round(lowKcal * 4.184),
+        highKJ: Math.round(highKcal * 4.184),
+      }
     }
 
     function loadHistory() {
@@ -1380,12 +1746,15 @@ window.__ModuleLoader__.load({
     }
 
     function RecipeRow({ recipe, t, onOpen, onDelete }) {
+      const energyKJ = recipeTotalKJ(recipe)
+      const energyKcal = recipeTotalKcal(recipe)
       return h('div', { className: 'dce-recipe-row' },
         h('button', { type: 'button', className: 'dce-recipe-open', onClick: onOpen },
           h('span', { className: 'dce-recipe-name' }, recipe.name.trim() ? recipe.name : t('untitledRecipe')),
           h('span', { className: 'dce-recipe-meta' },
             h('span', { className: 'dce-recipe-count' }, t('ingredientCount', { count: recipe.ingredients.length })),
-            h('span', { className: 'dce-recipe-kj' }, recipeTotalKJ(recipe) + ' KJ'),
+            h('span', { className: 'dce-recipe-kj' }, energyKJ + ' kJ'),
+            h('span', { className: 'dce-recipe-kcal' }, '· ' + energyKcal + ' kcal'),
           ),
         ),
         h('button', {
@@ -1504,10 +1873,39 @@ window.__ModuleLoader__.load({
         `${t('fat')}${item.fat}g`,
         `${t('bmi')}${item.bmi}`,
         `${t('bodyFat')}${item.bodyFat}%`,
-      ].join(' \u00B7 ')
+      ]
+      if (item.dailyEnergy) {
+        summary.push(`${t('energyRangeShort')}${item.dailyEnergy.lowKcal}-${item.dailyEnergy.highKcal}kcal`)
+      }
       return h('div', { className: 'dce-history-row' },
         h('div', { className: 'dce-history-time' }, when),
-        h('div', { className: 'dce-history-summary' }, summary),
+        h('div', { className: 'dce-history-summary' }, summary.join(' \u00B7 ')),
+      )
+    }
+
+    function DailyEnergyCard({ t, energy }) {
+      if (!energy) {
+        return h('div', { className: 'dce-energy dce-energy-adult-only', role: 'note' },
+          h('div', { className: 'dce-energy-title' }, t('energyTitle')),
+          h('div', { className: 'dce-energy-note' }, t('energyAdult')),
+        )
+      }
+      return h('div', { className: 'dce-energy', role: 'group', 'aria-label': t('energyTitle') },
+        h('div', { className: 'dce-energy-head' },
+          h('div', { className: 'dce-energy-title' }, t('energyTitle')),
+          h('div', { className: 'dce-energy-sub' }, t('energySub')),
+        ),
+        h('div', { className: 'dce-energy-values' },
+          h('div', { className: 'dce-energy-main' },
+            h('b', null, `${energy.lowKcal}–${energy.highKcal}`),
+            h('span', null, ' kcal'),
+          ),
+          h('div', { className: 'dce-energy-alt' },
+            h('b', null, `${energy.lowKJ}–${energy.highKJ}`),
+            h('span', null, ' kJ'),
+          ),
+        ),
+        h('div', { className: 'dce-energy-note' }, t('energyNote')),
       )
     }
 
@@ -1558,8 +1956,9 @@ window.__ModuleLoader__.load({
           protein: fmt(wKg * protP),
           carbs: fmt(wKg * carbP),
           fat: fmt(wKg * fatP),
-          bmi: fmt(bmi),
-          bodyFat: fmt(bodyFat),
+           bmi: fmt(bmi),
+           bodyFat: fmt(bodyFat),
+           dailyEnergy: dailyCalorieRange(hCm, wKg, ageYears, sex),
         }
 
         setError('')
@@ -1593,6 +1992,7 @@ window.__ModuleLoader__.load({
             h(ResultRow, { label: t('bmi'), value: result.bmi, unit: 'kg/m\u00B2' }),
             h(ResultRow, { label: t('bodyFat'), value: result.bodyFat, unit: '%' }),
           ),
+          h(DailyEnergyCard, { t, energy: result.dailyEnergy }),
         ) : null,
         h('div', { className: 'dce-history-title' }, t('history')),
         history.length === 0
